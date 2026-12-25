@@ -25,6 +25,7 @@ import (
 	"k8s.io/kubernetes/cmd/kubeadm/app/cmd/alpha"
 	"k8s.io/kubernetes/cmd/kubeadm/app/cmd/options"
 	"k8s.io/kubernetes/cmd/kubeadm/app/cmd/upgrade"
+	"k8s.io/kubernetes/cmd/kubeadm/app/constants"
 	kubeadmutil "k8s.io/kubernetes/cmd/kubeadm/app/util"
 )
 
@@ -91,6 +92,8 @@ func NewKubeadmCommand(in io.Reader, out, err io.Writer) *cobra.Command {
 	cmds.AddCommand(upgrade.NewCmdUpgrade(out))
 	cmds.AddCommand(alpha.NewCmdAlpha())
 	options.AddKubeadmOtherFlags(cmds.PersistentFlags(), &rootfsPath)
+	cmds.PersistentFlags().StringVar(&constants.KubernetesDir, "kubernetes-dir", constants.KubernetesDir, "Directory for kubeadm kubeconfig and static pod manifests. Defaults to /etc/kubernetes.")
+	cmds.PersistentFlags().StringVar(&constants.KubeletRunDirectory, "kubelet-dir", constants.KubeletRunDirectory, "Directory for kubeadm kubelet files. Defaults to /var/lib/kubelet.")
 	cmds.AddCommand(newCmdKubeConfigUtility(out))
 
 	return cmds

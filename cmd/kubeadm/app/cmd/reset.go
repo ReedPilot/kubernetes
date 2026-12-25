@@ -103,6 +103,11 @@ func newResetOptions() *resetOptions {
 
 // newResetData returns a new resetData struct to be used for the execution of the kubeadm reset workflow.
 func newResetData(cmd *cobra.Command, opts *resetOptions, in io.Reader, out io.Writer, allowExperimental bool) (*resetData, error) {
+	// --kubernetes-dir is parsed after command construction, so refresh captured defaults.
+	if flag := cmd.Flags().Lookup(options.KubeconfigPath); flag == nil || !flag.Changed {
+		opts.kubeconfigPath = kubeadmconstants.GetAdminKubeConfigPath()
+	}
+
 	// Validate the mixed arguments with --config and return early on errors
 	if err := validation.ValidateMixedArguments(cmd.Flags()); err != nil {
 		return nil, err

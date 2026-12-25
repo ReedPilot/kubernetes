@@ -300,6 +300,14 @@ func newInitOptions() *initOptions {
 // This func takes care of validating initOptions passed to the command, and then it converts
 // options into the internal InitConfiguration type that is used as input all the phases in the kubeadm init workflow
 func newInitData(cmd *cobra.Command, args []string, initOptions *initOptions, out io.Writer) (*initData, error) {
+	// --kubernetes-dir is parsed after command construction, so refresh captured defaults.
+	if flag := cmd.Flags().Lookup(options.KubeconfigDir); flag == nil || !flag.Changed {
+		initOptions.kubeconfigDir = kubeadmconstants.KubernetesDir
+	}
+	if flag := cmd.Flags().Lookup(options.KubeconfigPath); flag == nil || !flag.Changed {
+		initOptions.kubeconfigPath = kubeadmconstants.GetAdminKubeConfigPath()
+	}
+
 	// Re-apply defaults to the public kubeadm API (this will set only values not exposed/not set as a flags)
 	kubeadmscheme.Scheme.Default(initOptions.externalInitCfg)
 	kubeadmscheme.Scheme.Default(initOptions.externalClusterCfg)

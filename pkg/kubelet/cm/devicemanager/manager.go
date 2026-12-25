@@ -129,9 +129,19 @@ func (s *sourcesReadyStub) AddSource(source string) {}
 func (s *sourcesReadyStub) AllReady() bool          { return true }
 
 // NewManagerImpl creates a new manager.
+var devicePluginDirOverride string
+
+// SetDevicePluginDir overrides the device-plugin socket directory.
+// The kubelet socket becomes <dir>/kubelet.sock. An empty dir keeps the upstream path.
+func SetDevicePluginDir(dir string) {
+	devicePluginDirOverride = dir
+}
+
 func NewManagerImpl(topology []cadvisorapi.Node, topologyAffinityStore topologymanager.Store) (*ManagerImpl, error) {
 	socketPath := pluginapi.KubeletSocket
-	if runtime.GOOS == "windows" {
+	if devicePluginDirOverride != "" {
+		socketPath = filepath.Join(devicePluginDirOverride, "kubelet.sock")
+	} else if runtime.GOOS == "windows" {
 		socketPath = os.Getenv("SYSTEMDRIVE") + pluginapi.KubeletSocketWindows
 	}
 	return newManagerImpl(socketPath, topology, topologyAffinityStore)

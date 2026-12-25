@@ -33,9 +33,17 @@ import (
 	netutils "k8s.io/utils/net"
 )
 
+var (
+	// KubernetesDir is the directory Kubernetes owns for kubeconfig and static pod manifests.
+	// Override with kubeadm --kubernetes-dir. The default matches upstream kubeadm.
+	KubernetesDir = "/etc/kubernetes"
+	// KubeletRunDirectory is the directory where kubeadm stores kubelet runtime information.
+	// Override with kubeadm --kubelet-dir. The default matches upstream kubeadm.
+	KubeletRunDirectory = "/var/lib/kubelet"
+)
+
 const (
 	// KubernetesDir is the directory Kubernetes owns for storing various configuration files
-	KubernetesDir = "/etc/kubernetes"
 	// ManifestsSubDirName defines directory name to store manifests
 	ManifestsSubDirName = "manifests"
 	// TempDir defines temporary directory for kubeadm
@@ -300,7 +308,6 @@ const (
 	KubeletBaseConfigurationConfigMapKey = "kubelet"
 
 	// KubeletRunDirectory specifies the directory where the kubelet runtime information is stored.
-	KubeletRunDirectory = "/var/lib/kubelet"
 
 	// KubeletConfigurationFileName specifies the file name on the node which stores initial remote configuration of kubelet
 	// This file should exist under KubeletRunDirectory

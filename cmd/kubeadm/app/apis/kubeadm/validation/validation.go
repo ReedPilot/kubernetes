@@ -611,7 +611,8 @@ func isAllowedFlag(flagName string) bool {
 		kubeadmcmdoptions.UploadCerts,
 		kubeadmcmdoptions.PrintManifest,
 		"allow-missing-template-keys", "output", "show-managed-fields",
-		"print-join-command", "rootfs", "v", "log-file", "yes")
+		"print-join-command", "rootfs", "v", "log-file", "yes",
+		"kubernetes-dir", "kubelet-dir")
 	if allowedFlags.Has(flagName) {
 		return true
 	}
