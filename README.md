@@ -21,6 +21,21 @@ and microservices-oriented, consider joining the CNCF.
 For details about who's involved and how Kubernetes plays a role,
 read the CNCF [announcement].
 
+## Configurable data paths
+
+This branch is based on `v1.36.8`. It keeps the official default paths and adds flags so kubeadm, kubelet logs, and device plugins can live outside the system directories.
+
+| Program | Flag | Default | Purpose |
+| --- | --- | --- | --- |
+| kubeadm | `--kubernetes-dir` | `/etc/kubernetes` | Directory for kubeconfig and static pod manifests |
+| kubeadm | `--kubelet-dir` | `/var/lib/kubelet` | Directory for kubeadm kubelet files |
+| kubelet | `--container-logs-dir` | `/var/log/containers` | Directory for container log symlinks |
+| kubelet | `--device-plugin-dir` | `/var/lib/kubelet/device-plugins` | Directory for the kubelet device-plugin socket |
+
+`--kubernetes-dir` and `--kubelet-dir` are persistent kubeadm flags. Pass them on `kubeadm init`, `kubeadm reset`, and the other kubeadm commands that read those directories.
+
+
+
 ----
 
 ## To start using K8s

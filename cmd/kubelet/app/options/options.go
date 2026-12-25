@@ -81,6 +81,14 @@ type KubeletFlags struct {
 	// mounts,etc).
 	RootDirectory string
 
+	// ContainerLogsDir is the directory for container log symlinks.
+	// Empty uses /var/log/containers.
+	ContainerLogsDir string
+
+	// DevicePluginDir is the directory that holds the kubelet device-plugin socket.
+	// Empty uses /var/lib/kubelet/device-plugins.
+	DevicePluginDir string
+
 	// The Kubelet will load its initial configuration from this file.
 	// The path may be absolute or relative; relative paths are under the Kubelet's current working directory.
 	// Omit this flag to use the combination of built-in default configuration values and flags.
@@ -139,6 +147,8 @@ func NewKubeletFlags() *KubeletFlags {
 		ContainerRuntimeOptions: kubeletconfig.ContainerRuntimeOptions{},
 		CertDirectory:           "/var/lib/kubelet/pki",
 		RootDirectory:           filepath.Clean(defaultRootDir),
+		ContainerLogsDir:        "/var/log/containers",
+		DevicePluginDir:         "/var/lib/kubelet/device-plugins",
 		MaxContainerCount:       -1,
 		MaxPerPodContainerCount: 1,
 		MinimumGCAge:            metav1.Duration{Duration: 0},
@@ -297,6 +307,8 @@ func (f *KubeletFlags) AddFlags(mainfs *pflag.FlagSet) {
 	fs.StringVar(&f.CloudProvider, "cloud-provider", f.CloudProvider, "The provider for cloud services. Set to empty string for running with no cloud provider. Set to 'external' for running with an external cloud provider.")
 
 	fs.StringVar(&f.RootDirectory, "root-dir", f.RootDirectory, "Directory path for managing kubelet files (volume mounts,etc).")
+	fs.StringVar(&f.ContainerLogsDir, "container-logs-dir", f.ContainerLogsDir, "Directory for container log symlinks. Defaults to /var/log/containers.")
+	fs.StringVar(&f.DevicePluginDir, "device-plugin-dir", f.DevicePluginDir, "Directory for the kubelet device plugin socket. Defaults to /var/lib/kubelet/device-plugins.")
 	fs.BoolVar(&f.SeccompDefault, "seccomp-default", f.SeccompDefault, "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads.")
 
 	bindableNodeLabels := cliflag.ConfigurationMap(f.NodeLabels)

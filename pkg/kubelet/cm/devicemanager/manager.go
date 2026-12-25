@@ -129,12 +129,22 @@ func (s *sourcesReadyStub) AddSource(source string) {}
 func (s *sourcesReadyStub) AllReady() bool          { return true }
 
 // NewManagerImpl creates a new manager.
+var devicePluginDirOverride string
+
+// SetDevicePluginDir overrides the device-plugin socket directory.
+// The kubelet socket becomes <dir>/kubelet.sock. An empty dir keeps the upstream path.
+func SetDevicePluginDir(dir string) {
+	devicePluginDirOverride = dir
+}
+
 func NewManagerImpl(topology []cadvisorapi.Node, topologyAffinityStore topologymanager.Store) (*ManagerImpl, error) {
 	// Use klog.TODO() because we currently do not have a proper logger to pass in.
 	// Replace this with an appropriate context when refactoring this function to accept a logger parameter.
 	logger := klog.TODO()
 	socketPath := pluginapi.KubeletSocket
-	if runtime.GOOS == "windows" {
+	if devicePluginDirOverride != "" {
+		socketPath = filepath.Join(devicePluginDirOverride, "kubelet.sock")
+	} else if runtime.GOOS == "windows" {
 		socketPath = os.Getenv("SYSTEMDRIVE") + pluginapi.KubeletSocketWindows
 	}
 	return newManagerImpl(logger, socketPath, topology, topologyAffinityStore)

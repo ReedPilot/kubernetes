@@ -631,6 +631,7 @@ func run(ctx context.Context, s *options.KubeletServer, kubeDeps *kubelet.Depend
 	}
 	kubeDeps.HealthChecker = healthChecker
 	healthChecker.Start(ctx)
+	kubelet.ApplyPathOverrides(s.ContainerLogsDir, s.DevicePluginDir)
 	// Set global feature gates based on the value on the initial KubeletServer
 	err = utilfeature.DefaultMutableFeatureGate.SetFromMap(s.KubeletConfiguration.FeatureGates)
 	if err != nil {
@@ -1313,6 +1314,7 @@ func createAndInitKubelet(
 	// TODO: block until all sources have delivered at least one update to the channel, or break the sync loop
 	// up into "per source" synchronizations
 
+	kubelet.ApplyPathOverrides(kubeServer.ContainerLogsDir, kubeServer.DevicePluginDir)
 	k, err = kubelet.NewMainKubelet(
 		ctx,
 		&kubeServer.KubeletConfiguration,

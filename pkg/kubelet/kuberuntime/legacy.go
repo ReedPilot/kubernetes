@@ -29,14 +29,22 @@ import (
 // directly.
 
 const (
-	// legacyContainerLogsDir is the legacy location of container logs. It is the same with
-	// kubelet.containerLogsDir.
-	legacyContainerLogsDir = "/var/log/containers"
 	// legacyLogSuffix is the legacy log suffix.
 	legacyLogSuffix = "log"
 
 	ext4MaxFileNameLen = 255
 )
+
+// legacyContainerLogsDir is the legacy location of container logs. It is the same with
+// kubelet.ContainerLogsDir. Empty override keeps the upstream path.
+var legacyContainerLogsDir = "/var/log/containers"
+
+// SetLegacyContainerLogsDir overrides the legacy container log symlink directory.
+func SetLegacyContainerLogsDir(dir string) {
+	if dir != "" {
+		legacyContainerLogsDir = dir
+	}
+}
 
 // legacyLogSymlink composes the legacy container log path. It is only used for legacy cluster
 // logging support.
